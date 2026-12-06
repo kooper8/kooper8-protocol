@@ -1,0 +1,165 @@
+// Wire protocol v2 between the in-cluster agent and the control plane
+// gateway, carried as binary websocket messages.
+//
+// Negotiation: the agent offers the websocket subprotocols
+// "kubeagent.v2.proto" and "kubeagent.v1.json" when it connects; the
+// gateway picks v2 when offered. An agent that offers nothing (every agent
+// built before v2) gets v1 JSON, which the gateway still speaks through a
+// shim in the protocol package. The encoding is fixed for the life of the
+// connection, before the first frame, so hello itself is a v2 frame.
+//
+// Compatibility rules (enforced by `buf breaking`): never renumber or reuse
+// a field number, never change a field's type. Receivers ignore unknown
+// fields and frames whose oneof they do not know, so new message types can
+// be added without a version bump.
+syntax = "proto3";
+
+package kubeagent.v2;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/oper8-live/oper8-protocol/protocol/kubeagentv2;kubeagentv2";
+
+// AgentFrame is every message from the agent to the control plane. The
+// first frame on a connection must be a hello.
+message AgentFrame {
+  oneof msg {
+    Hello hello = 1;
+    Resource resource = 2;
+    Event event = 3;
+    Metrics metrics = 4;
+    CommandResult command_result = 5;
+    Stats stats = 6;
+    Snapshot snapshot = 7;
+  }
+}
+
+// ServerFrame is every message from the control plane to the agent.
+message ServerFrame {
+  oneof msg {
+    SignedCommand command = 1;
+  }
+}
+
+// Hello identifies the agent. cluster_id must equal the CN of the agent's
+// client certificate; the gateway closes the connection otherwise.
+message Hello {
+  string cluster_id = 1;
+  string agent_version = 2;
+  bool write_enabled = 3;
+  bool impersonate_actors = 4;
+  repeated string actions = 5;
+  string kube_version = 6;
+  // The resource kinds this agent collects, as Resource.kind spells them:
+  // what its collection profiles, the API server's discovery and the
+  // agent's RBAC all allow. Empty from early agents, which
+  // collect Pod, Deployment and Node only.
+  repeated string kinds = 7;
+  // The capability tiers the install enables: "read-meta" (always),
+  // "read-logs" (on-demand redacted logs, the read_logs action) and
+  // "write" (the mutating actions; write_enabled says the same). Empty
+  // from agents built before the tiers.
+  repeated string tiers = 8;
+  // Optional command features the agent implements: "dry-run" (Change
+  // Contracts: dryRun, resourceVersion and plan in the command payload).
+  // Empty from agents built before them.
+  repeated string features = 9;
+}
+
+message ObjectRef {
+  string uid = 1;
+  string namespace = 2;
+  string name = 3;
+}
+
+enum ResourceAction {
+  RESOURCE_ACTION_UNSPECIFIED = 0;
+  RESOURCE_ACTION_UPSERT = 1;
+  RESOURCE_ACTION_DELETE = 2;
+}
+
+// Resource is an upsert or delete of one sanitized object.
+message Resource {
+  // The kind, e.g. Pod or StatefulSet. Kinds from outside the built-in API
+  // groups are qualified with their group, e.g. Application.argoproj.io,
+  // so that two CRDs with the same kind cannot collide.
+  string kind = 1;
+  ResourceAction action = 2;
+  ObjectRef ref = 3;
+  // The sanitized object as JSON, the same document v1 carries. Its shape
+  // is set by the kind's collection profile in the agent
+  // (agent/internal/collector); the gateway only reads ref and serves the
+  // document as it is.
+  bytes object_json = 4;
+}
+
+// Event is a sanitized Kubernetes Event.
+message Event {
+  string uid = 1;
+  string namespace = 2;
+  // Normal or Warning.
+  string type = 3;
+  string reason = 4;
+  string message = 5;
+  string obj_kind = 6;
+  string obj_name = 7;
+  int32 count = 8;
+  google.protobuf.Timestamp last_seen = 9;
+}
+
+message Metrics {
+  google.protobuf.Timestamp collected_at = 1;
+  repeated NodeUsage nodes = 2;
+  repeated PodUsage pods = 3;
+}
+
+message NodeUsage {
+  string name = 1;
+  int64 cpu_milli = 2;
+  int64 memory_bytes = 3;
+}
+
+message PodUsage {
+  string namespace = 1;
+  string name = 2;
+  int64 cpu_milli = 3;
+  int64 memory_bytes = 4;
+}
+
+// SignedCommand carries the exact bytes that were signed. payload is
+// JSON(CommandPayload), the same document v1 sends base64-encoded; signing
+// raw bytes avoids any canonicalization step between signer and verifier.
+message SignedCommand {
+  bytes payload = 1;
+  // Ed25519 over payload.
+  bytes signature = 2;
+  string key_id = 3;
+}
+
+message CommandResult {
+  string id = 1;
+  bool ok = 2;
+  string error = 3;
+  string output = 4;
+}
+
+// Snapshot brackets the full resend of state an agent makes on every
+// (re)connect. Between begin and end it sends every object of the listed
+// kinds once, so an object the control plane holds that was not sent was
+// deleted while the agent was away. A snapshot cut short (the connection
+// dropped, or a newer snapshot started) has no end.
+message Snapshot {
+  enum Phase {
+    PHASE_UNSPECIFIED = 0;
+    PHASE_BEGIN = 1;
+    PHASE_END = 2;
+  }
+  Phase phase = 1;
+  // The kinds the snapshot covers, as Resource.kind spells them.
+  repeated string kinds = 2;
+}
+
+// Stats lets the control plane see whether the agent is dropping data.
+message Stats {
+  uint64 dropped = 1;
+}

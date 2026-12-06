@@ -1,0 +1,11 @@
+# Protobuf module for the agent <-> control plane wire protocol.
+#   buf lint && buf generate      (CI also runs buf breaking against main)
+version: v2
+modules:
+  - path: proto
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - WIRE

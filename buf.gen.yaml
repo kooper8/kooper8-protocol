@@ -1,0 +1,11 @@
+# Generated Go lives in this module (protocol/kubeagentv2), which the agent
+# and the control plane both require. Generated code is committed; CI fails
+# if it differs from a fresh `buf generate`.
+version: v2
+managed:
+  enabled: false
+plugins:
+  - local: protoc-gen-go
+    out: .
+    opt:
+      - module=github.com/oper8-live/oper8-protocol
