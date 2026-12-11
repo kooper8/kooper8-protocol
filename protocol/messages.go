@@ -103,8 +103,8 @@ type CommandPayload struct {
 	// the agent's own audit log.
 	Plan string `json:"plan,omitempty"`
 
-	// Manifest is apply_manifest's object, as JSON. Only that action
-	// takes it; agents without the action reject it (strict decoding).
+	// Manifest is apply_manifest's object, or helm_install's values, as
+	// JSON. Only those actions take it.
 	Manifest json.RawMessage `json:"manifest,omitempty"`
 }
 
@@ -167,6 +167,10 @@ var ActionKinds = map[string]string{
 	ActionDrainNode:         "Node",
 	ActionDebugPod:          "Pod",
 	ActionEndDebug:          "Pod",
+	ActionHelmInstall:       HelmReleaseKind,
+	ActionHelmUninstall:     HelmReleaseKind,
+	ActionHelmUpgrade:       HelmReleaseKind,
+	ActionHelmRollback:      HelmReleaseKind,
 }
 
 // PreconditionFailed starts the error of a command whose target changed
@@ -190,6 +194,8 @@ type MutationResult struct {
 	Apply *ApplyReport `json:"apply,omitempty"`
 	// Debug is debug_pod's or end_debug's report.
 	Debug *DebugReport `json:"debug,omitempty"`
+	// Helm is helm_install's or helm_uninstall's report.
+	Helm *HelmReport `json:"helm,omitempty"`
 }
 
 // DrainPod is one pod a drain considers.

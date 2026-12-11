@@ -558,7 +558,7 @@ type Resource struct {
 	Ref    *ObjectRef     `protobuf:"bytes,3,opt,name=ref,proto3" json:"ref,omitempty"`
 	// The sanitized object as JSON, the same document v1 carries. Its shape
 	// is set by the kind's collection profile in the agent
-	// (agent/internal/collector); the gateway only reads ref and serves the
+	// (oper8-agent internal/collector); the gateway only reads ref and serves the
 	// document as it is.
 	ObjectJson    []byte `protobuf:"bytes,4,opt,name=object_json,json=objectJson,proto3" json:"object_json,omitempty"`
 	unknownFields protoimpl.UnknownFields
