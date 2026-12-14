@@ -39,6 +39,9 @@ type Hello struct {
 	// Features are optional command features the agent implements (see
 	// FeatureDryRun); empty from agents before them.
 	Features []string `json:"features,omitempty"`
+	// TrustedKeyIDs are the KeyIDs of the command signing keys the agent
+	// trusts; empty from agents before them.
+	TrustedKeyIDs []string `json:"trustedKeyIds,omitempty"`
 }
 
 // Resource is an upsert/delete of a sanitized object.

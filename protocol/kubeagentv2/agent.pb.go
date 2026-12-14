@@ -389,7 +389,12 @@ type Hello struct {
 	// Optional command features the agent implements: "dry-run" (Change
 	// Contracts: dryRun, resourceVersion and plan in the command payload).
 	// Empty from agents built before them.
-	Features      []string `protobuf:"bytes,9,rep,name=features,proto3" json:"features,omitempty"`
+	Features []string `protobuf:"bytes,9,rep,name=features,proto3" json:"features,omitempty"`
+	// The IDs (KeyID: hex of the first 8 bytes of SHA-256 of the raw
+	// public key) of every command signing key the agent trusts. The control
+	// plane rotates a tenant's key only once its clusters report the new ID.
+	// Empty from agents built before it.
+	TrustedKeyIds []string `protobuf:"bytes,10,rep,name=trusted_key_ids,json=trustedKeyIds,proto3" json:"trusted_key_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -483,6 +488,13 @@ func (x *Hello) GetTiers() []string {
 func (x *Hello) GetFeatures() []string {
 	if x != nil {
 		return x.Features
+	}
+	return nil
+}
+
+func (x *Hello) GetTrustedKeyIds() []string {
+	if x != nil {
+		return x.TrustedKeyIds
 	}
 	return nil
 }
@@ -1173,7 +1185,7 @@ const file_kubeagent_v2_agent_proto_rawDesc = "" +
 	"\x03msg\"M\n" +
 	"\vServerFrame\x127\n" +
 	"\acommand\x18\x01 \x01(\v2\x1b.kubeagent.v2.SignedCommandH\x00R\acommandB\x05\n" +
-	"\x03msg\"\xa4\x02\n" +
+	"\x03msg\"\xcc\x02\n" +
 	"\x05Hello\x12\x1d\n" +
 	"\n" +
 	"cluster_id\x18\x01 \x01(\tR\tclusterId\x12#\n" +
@@ -1184,7 +1196,9 @@ const file_kubeagent_v2_agent_proto_rawDesc = "" +
 	"\fkube_version\x18\x06 \x01(\tR\vkubeVersion\x12\x14\n" +
 	"\x05kinds\x18\a \x03(\tR\x05kinds\x12\x14\n" +
 	"\x05tiers\x18\b \x03(\tR\x05tiers\x12\x1a\n" +
-	"\bfeatures\x18\t \x03(\tR\bfeatures\"O\n" +
+	"\bfeatures\x18\t \x03(\tR\bfeatures\x12&\n" +
+	"\x0ftrusted_key_ids\x18\n" +
+	" \x03(\tR\rtrustedKeyIds\"O\n" +
 	"\tObjectRef\x12\x10\n" +
 	"\x03uid\x18\x01 \x01(\tR\x03uid\x12\x1c\n" +
 	"\tnamespace\x18\x02 \x01(\tR\tnamespace\x12\x12\n" +

@@ -25,7 +25,7 @@ func frames(t *testing.T) []*pb.AgentFrame {
 		map[string]any{"uid": "u1", "namespace": "ns", "name": "p"})
 	at := time.Date(2026, 12, 2, 10, 0, 0, 0, time.UTC)
 	return []*pb.AgentFrame{
-		HelloFrame(&pb.Hello{ClusterId: "c1", AgentVersion: "1.2.3", WriteEnabled: true, Actions: []string{"scale"}, KubeVersion: "v1.37.0", Kinds: []string{"Pod", "Application.argoproj.io"}, Tiers: []string{"read-meta", "read-logs", "write"}, Features: []string{"dry-run"}}),
+		HelloFrame(&pb.Hello{ClusterId: "c1", AgentVersion: "1.2.3", WriteEnabled: true, Actions: []string{"scale"}, KubeVersion: "v1.37.0", Kinds: []string{"Pod", "Application.argoproj.io"}, Tiers: []string{"read-meta", "read-logs", "write"}, Features: []string{"dry-run"}, TrustedKeyIds: []string{"0123456789abcdef"}}),
 		res, del,
 		EventFrame(EventToPB(Event{UID: "e1", Namespace: "ns", Type: "Warning", Reason: "BackOff", Message: "m", ObjKind: "Pod", ObjName: "p", Count: 3, LastSeen: at})),
 		MetricsFrame(MetricsToPB(Metrics{CollectedAt: at, Nodes: []UsageSample{{Name: "n", CPUMilli: 5, MemoryBytes: 6}}, Pods: []PodUsageSample{{Namespace: "ns", Name: "p", CPUMilli: 1, MemoryBytes: 2}}})),
@@ -73,7 +73,7 @@ func TestV1WireFormatUnchanged(t *testing.T) {
 		f    *pb.AgentFrame
 		want string
 	}{
-		{frames(t)[0], `{"type":"hello","data":{"clusterId":"c1","agentVersion":"1.2.3","writeEnabled":true,"impersonateActors":false,"actions":["scale"],"kubeVersion":"v1.37.0","kinds":["Pod","Application.argoproj.io"],"tiers":["read-meta","read-logs","write"],"features":["dry-run"]}}`},
+		{frames(t)[0], `{"type":"hello","data":{"clusterId":"c1","agentVersion":"1.2.3","writeEnabled":true,"impersonateActors":false,"actions":["scale"],"kubeVersion":"v1.37.0","kinds":["Pod","Application.argoproj.io"],"tiers":["read-meta","read-logs","write"],"features":["dry-run"],"trustedKeyIds":["0123456789abcdef"]}}`},
 		{frames(t)[1], `{"type":"resource","data":{"kind":"Pod","action":"upsert","object":{"name":"p","namespace":"ns","phase":"Running","uid":"u1"}}}`},
 		{frames(t)[2], `{"type":"resource","data":{"kind":"Pod","action":"delete","object":{"name":"p","namespace":"ns","uid":"u1"}}}`},
 		{frames(t)[3], `{"type":"event","data":{"uid":"e1","namespace":"ns","type":"Warning","reason":"BackOff","message":"m","objKind":"Pod","objName":"p","count":3,"lastSeen":"2026-12-02T10:00:00Z"}}`},

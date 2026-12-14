@@ -64,6 +64,11 @@ message Hello {
   // Contracts: dryRun, resourceVersion and plan in the command payload).
   // Empty from agents built before them.
   repeated string features = 9;
+  // The IDs (KeyID: hex of the first 8 bytes of SHA-256 of the raw
+  // public key) of every command signing key the agent trusts. The control
+  // plane rotates a tenant's key only once its clusters report the new ID.
+  // Empty from agents built before it.
+  repeated string trusted_key_ids = 10;
 }
 
 message ObjectRef {

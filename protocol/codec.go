@@ -218,6 +218,7 @@ func HelloFromPB(h *pb.Hello) Hello {
 		ImpersonateActors: h.GetImpersonateActors(), Actions: h.GetActions(), KubeVersion: h.GetKubeVersion(),
 		Kinds: h.GetKinds(),
 		Tiers: h.GetTiers(), Features: h.GetFeatures(),
+		TrustedKeyIDs: h.GetTrustedKeyIds(),
 	}
 }
 
@@ -227,6 +228,7 @@ func HelloToPB(h Hello) *pb.Hello {
 		ImpersonateActors: h.ImpersonateActors, Actions: h.Actions, KubeVersion: h.KubeVersion,
 		Kinds: h.Kinds,
 		Tiers: h.Tiers, Features: h.Features,
+		TrustedKeyIds: h.TrustedKeyIDs,
 	}
 }
 
