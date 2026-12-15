@@ -61,7 +61,8 @@ message Hello {
   // from agents built before the tiers.
   repeated string tiers = 8;
   // Optional command features the agent implements: "dry-run" (Change
-  // Contracts: dryRun, resourceVersion and plan in the command payload).
+  // Contracts: dryRun, resourceVersion and plan in the command payload),
+  // "ed25519ph-sha512" (it also accepts prehashed command signatures).
   // Empty from agents built before them.
   repeated string features = 9;
   // The IDs (KeyID: hex of the first 8 bytes of SHA-256 of the raw
@@ -136,7 +137,7 @@ message PodUsage {
 // raw bytes avoids any canonicalization step between signer and verifier.
 message SignedCommand {
   bytes payload = 1;
-  // Ed25519 over payload.
+  // Ed25519 over payload, or Ed25519ph over its SHA-512 if the agent has "ed25519ph-sha512".
   bytes signature = 2;
   string key_id = 3;
 }

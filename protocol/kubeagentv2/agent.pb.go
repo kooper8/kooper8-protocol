@@ -387,7 +387,8 @@ type Hello struct {
 	// from agents built before the tiers.
 	Tiers []string `protobuf:"bytes,8,rep,name=tiers,proto3" json:"tiers,omitempty"`
 	// Optional command features the agent implements: "dry-run" (Change
-	// Contracts: dryRun, resourceVersion and plan in the command payload).
+	// Contracts: dryRun, resourceVersion and plan in the command payload),
+	// "ed25519ph-sha512" (it also accepts prehashed command signatures).
 	// Empty from agents built before them.
 	Features []string `protobuf:"bytes,9,rep,name=features,proto3" json:"features,omitempty"`
 	// The IDs (KeyID: hex of the first 8 bytes of SHA-256 of the raw
@@ -939,7 +940,7 @@ func (x *PodUsage) GetMemoryBytes() int64 {
 type SignedCommand struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Payload []byte                 `protobuf:"bytes,1,opt,name=payload,proto3" json:"payload,omitempty"`
-	// Ed25519 over payload.
+	// Ed25519 over payload, or Ed25519ph over its SHA-512 if the agent has "ed25519ph-sha512".
 	Signature     []byte `protobuf:"bytes,2,opt,name=signature,proto3" json:"signature,omitempty"`
 	KeyId         string `protobuf:"bytes,3,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
 	unknownFields protoimpl.UnknownFields

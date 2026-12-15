@@ -37,7 +37,7 @@ type Hello struct {
 	Kinds             []string `json:"kinds,omitempty"` // collected kinds; empty from early agents (Pod, Deployment, Node only)
 	Tiers             []string `json:"tiers,omitempty"` // capability tiers; empty from agents before them
 	// Features are optional command features the agent implements (see
-	// FeatureDryRun); empty from agents before them.
+	// FeatureDryRun, FeaturePrehash); empty from agents before them.
 	Features []string `json:"features,omitempty"`
 	// TrustedKeyIDs are the KeyIDs of the command signing keys the agent
 	// trusts; empty from agents before them.
@@ -75,7 +75,7 @@ type PodUsageSample struct {
 // canonicalization bugs between the TypeScript backend and the Go agent.
 type SignedCommand struct {
 	Payload   string `json:"payload"`   // base64(JSON(CommandPayload))
-	Signature string `json:"signature"` // base64(Ed25519(payload bytes))
+	Signature string `json:"signature"` // base64(Ed25519(payload bytes)), or Ed25519ph (FeaturePrehash)
 	KeyID     string `json:"keyId,omitempty"`
 }
 
@@ -128,6 +128,12 @@ type CommandResult struct {
 // FeatureDryRun: the agent takes DryRun, ResourceVersion and Plan on its
 // write actions, and answers them with a MutationResult.
 const FeatureDryRun = "dry-run"
+
+// FeaturePrehash: the agent also accepts a command signed with Ed25519ph
+// over the payload's SHA-512 (see VerifyPrehashed) instead of Ed25519 over
+// the payload itself. A key service with a message limit, such as AWS KMS,
+// needs it for long commands.
+const FeaturePrehash = "ed25519ph-sha512"
 
 // The write actions. Each targets one object of Kind.
 const (
