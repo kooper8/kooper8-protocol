@@ -25,7 +25,7 @@ go get github.com/oper8-live/oper8-protocol@latest
 buf lint && buf format --diff --exit-code
 buf generate                                  # needs protoc-gen-go v1.36.12
 buf breaking --against '.git#branch=main'
-go test ./...
+make test
 ```
 
 **Keep changes backward compatible.** Installed agents keep speaking the version they were built with, so add fields and never renumber or reuse one. The control plane must accept a new message before any agent sends it.

@@ -2,28 +2,40 @@ name: ci
 
 on:
   push:
-    branches: [main]
-  pull_request:
+    branches: [ main ]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false # to avoid cancelling a release
 
 jobs:
-  protocol:
-    name: protocol
+  lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.16.0
+      - run: make vet
+
+  buf-lint:
+    name: buf-linting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: bufbuild/buf-action@37ac33d8960807670a6e9719080e885197b09cc6 # v1
+      - uses: bufbuild/buf-action@v1
         with:
           setup_only: true
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: buf lint
@@ -33,14 +45,65 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
           buf generate
           git diff --exit-code -- protocol/kubeagentv2
-      - name: no breaking wire changes against main
+      - name: no breaking wire changes since the last release
+        run: buf breaking --against ".git#tag=$(git tag --merged HEAD --sort=-v:refname 'v*' | head -n 1)"
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+
+  # Release only if Go (non-test), proto or go.mod/go.sum files changed since
+  # the last release. "Last release" is the highest tag, not the nearest:
+  # Go resolves @latest to the highest version.
+  release-needed:
+    needs: [ lint, buf-lint, test ]
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.diff.outputs.release }}
+      last: ${{ steps.diff.outputs.last }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
         run: |
-          if git rev-parse --verify -q origin/main >/dev/null; then
-            buf breaking --against '.git#branch=origin/main'
+          last=$(git tag --merged HEAD --sort=-v:refname 'v*' | head -n 1)
+          changed=$(git diff --name-only "$last" HEAD -- '*.go' '*.proto' go.mod go.sum ':(exclude)*_test.go')
+          echo "changes since $last:"; echo "${changed:-none}"
+          echo "last=$last" >> "$GITHUB_OUTPUT"
+          echo "release=$([ -n "$changed" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+  # Minor bump if any PR merged since the last release is labelled
+  # release:minor, else patch. For a Go library the tag is the release.
+  release:
+    needs: release-needed
+    if: needs.release-needed.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # create the tag and the release
+      pull-requests: read   # read labels of the merged pull requests
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LAST: ${{ needs.release-needed.outputs.last }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: tag and release
+        shell: bash   # adds pipefail, so a failed gh call fails the step
+        run: |
+          labels=$(git rev-list "$LAST..HEAD" | while read -r sha; do
+            gh api "repos/$GITHUB_REPOSITORY/commits/$sha/pulls" --jq '.[].labels[].name' || exit 1
+          done)
+          IFS=. read -r major minor patch <<<"${LAST#v}"
+          if grep -qxF release:minor <<<"$labels"; then
+            next="v$major.$((minor + 1)).0"
           else
-            echo "no main branch yet; nothing to compare"
+            next="v$major.$minor.$((patch + 1))"
           fi
-      - name: gofmt
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
-      - run: go vet ./...
-      - run: go test -race ./...
+          gh release create "$next" --target "$GITHUB_SHA" --title "$next" --generate-notes
