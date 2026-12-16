@@ -1,0 +1,32 @@
+name: release-label
+
+# Every pull request into main must say how the next release is versioned:
+# exactly one of release:patch or release:minor (see the release job in
+# ci.yml). Kept apart from pull-requests.yml so adding or removing a label
+# re-runs only this check, not the tests.
+on:
+  pull_request:
+    branches: [ main ]
+    types: [ opened, reopened, synchronize, labeled, unlabeled ]
+
+permissions: {}
+
+concurrency:
+  group: release-label-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: exactly one release label
+        env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          found=$(jq -r '[(. // [])[] | select(. == "release:patch" or . == "release:minor")] | join(", ")' <<<"$LABELS")
+          count=$(jq '[(. // [])[] | select(. == "release:patch" or . == "release:minor")] | length' <<<"$LABELS")
+          if [ "$count" -ne 1 ]; then
+            echo "::error::label this pull request with exactly one of release:patch or release:minor (found: ${found:-none})"
+            exit 1
+          fi
+          echo "release label: $found"

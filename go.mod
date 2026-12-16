@@ -4,6 +4,6 @@
 // Both sides require this module; it depends on protobuf only.
 module github.com/oper8-live/oper8-protocol
 
-go 1.24
+go 1.27
 
 require google.golang.org/protobuf v1.36.12
