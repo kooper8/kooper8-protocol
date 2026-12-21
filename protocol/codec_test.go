@@ -9,7 +9,7 @@ import (
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 
-	pb "github.com/oper8-live/oper8-protocol/protocol/kubeagentv2"
+	pb "github.com/kooper8/kooper8-protocol/protocol/kubeagentv2"
 )
 
 func frames(t *testing.T) []*pb.AgentFrame {

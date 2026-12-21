@@ -2,7 +2,7 @@
 // protobuf schema and its generated Go, the codec and v1 JSON shim,
 // enrollment and ID rules, apply_manifest's rules, and the log redactor.
 // Both sides require this module; it depends on protobuf only.
-module github.com/oper8-live/oper8-protocol
+module github.com/kooper8/kooper8-protocol
 
 go 1.24
 
