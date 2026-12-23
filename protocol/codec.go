@@ -10,7 +10,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
-	pb "github.com/oper8-live/oper8-protocol/protocol/kubeagentv2"
+	pb "github.com/kooper8/kooper8-protocol/protocol/kubeagentv2"
 )
 
 // Websocket subprotocols. The agent offers both, v2 first; the gateway

@@ -571,7 +571,7 @@ type Resource struct {
 	Ref    *ObjectRef     `protobuf:"bytes,3,opt,name=ref,proto3" json:"ref,omitempty"`
 	// The sanitized object as JSON, the same document v1 carries. Its shape
 	// is set by the kind's collection profile in the agent
-	// (oper8-agent internal/collector); the gateway only reads ref and serves the
+	// (kooper8-agent internal/collector); the gateway only reads ref and serves the
 	// document as it is.
 	ObjectJson    []byte `protobuf:"bytes,4,opt,name=object_json,json=objectJson,proto3" json:"object_json,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1254,7 +1254,7 @@ const file_kubeagent_v2_agent_proto_rawDesc = "" +
 	"\x0eResourceAction\x12\x1f\n" +
 	"\x1bRESOURCE_ACTION_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16RESOURCE_ACTION_UPSERT\x10\x01\x12\x1a\n" +
-	"\x16RESOURCE_ACTION_DELETE\x10\x02BGZEgithub.com/oper8-live/oper8-protocol/protocol/kubeagentv2;kubeagentv2b\x06proto3"
+	"\x16RESOURCE_ACTION_DELETE\x10\x02BFZDgithub.com/kooper8/kooper8-protocol/protocol/kubeagentv2;kubeagentv2b\x06proto3"
 
 var (
 	file_kubeagent_v2_agent_proto_rawDescOnce sync.Once

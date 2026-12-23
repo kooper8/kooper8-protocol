@@ -1,15 +1,15 @@
-# oper8 protocol
+# kooper8 protocol
 
-[![CI](https://github.com/oper8-live/oper8-protocol/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/oper8-live/oper8-protocol/actions/workflows/ci.yml)
+[![CI](https://github.com/kooper8/kooper8-protocol/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kooper8/kooper8-protocol/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-oper8.live-0a7d5a)](https://oper8.live/docs)
+[![Docs](https://img.shields.io/badge/docs-kooper8.dev-0a7d5a)](https://kooper8.dev/docs)
 
-The wire protocol between the [oper8 agent](https://github.com/oper8-live/oper8-agent) and the [oper8](https://oper8.live) control plane, as a Go module. Both sides import it.
+The wire protocol between the [kooper8 agent](https://github.com/kooper8/kooper8-agent) and the [kooper8](https://kooper8.dev) control plane, as a Go module. Both sides import it.
 
-**[See how the agent connects →](https://oper8.live/docs)**
+**[See how the agent connects →](https://kooper8.dev/docs)**
 
 ```bash
-go get github.com/oper8-live/oper8-protocol@latest
+go get github.com/kooper8/kooper8-protocol@latest
 ```
 
 | Path | What |

@@ -33,12 +33,12 @@ const (
 	DefaultDebugMinutes = 15
 
 	// Labels and annotations on the grant (Role and RoleBinding).
-	DebugSessionLabel   = "oper8.dev/debug-session"
-	DebugExpiresAnnot   = "oper8.dev/expires-at"
-	DebugUserAnnot      = "oper8.dev/debug-user"
-	DebugPodAnnot       = "oper8.dev/debug-pod"
-	DebugPlanAnnot      = "oper8.dev/plan"
-	DebugContainerAnnot = "oper8.dev/debug-container"
+	DebugSessionLabel   = "kooper8.dev/debug-session"
+	DebugExpiresAnnot   = "kooper8.dev/expires-at"
+	DebugUserAnnot      = "kooper8.dev/debug-user"
+	DebugPodAnnot       = "kooper8.dev/debug-pod"
+	DebugPlanAnnot      = "kooper8.dev/plan"
+	DebugContainerAnnot = "kooper8.dev/debug-container"
 )
 
 // DebugReport is what debug_pod did, or would do.
@@ -59,7 +59,7 @@ type DebugReport struct {
 var debugSessionRe = regexp.MustCompile(`^[a-z0-9]{6,20}$`)
 
 // DebugName is the container, Role and RoleBinding name of a session.
-func DebugName(session string) string { return "oper8-debug-" + session }
+func DebugName(session string) string { return "kooper8-debug-" + session }
 
 // CheckDebugParams validates debug_pod's or end_debug's params.
 func CheckDebugParams(action string, params map[string]string) error {

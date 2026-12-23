@@ -206,11 +206,11 @@ func CheckHelmParams(action, namespace, name string, params map[string]string, u
 				return fmt.Errorf("%s must be true or false", k)
 			}
 			if k == HelmExpectAbsent && userOnly {
-				return fmt.Errorf("%s is set by oper8", k)
+				return fmt.Errorf("%s is set by kooper8", k)
 			}
 		case HelmExpectObjects:
 			if userOnly {
-				return fmt.Errorf("%s is set by oper8", k)
+				return fmt.Errorf("%s is set by kooper8", k)
 			}
 			if !helmDigestRe.MatchString(v) {
 				return errors.New("expectObjects must be sha256:<hex>")
@@ -234,14 +234,14 @@ func checkUpgradeParams(params map[string]string, userOnly bool) error {
 			}
 		case HelmExpectRevision:
 			if userOnly {
-				return fmt.Errorf("%s is set by oper8", k)
+				return fmt.Errorf("%s is set by kooper8", k)
 			}
 			if n, err := strconv.Atoi(v); err != nil || n < 1 {
 				return errors.New("expectRevision must be a positive integer")
 			}
 		case HelmExpectObjects:
 			if userOnly {
-				return fmt.Errorf("%s is set by oper8", k)
+				return fmt.Errorf("%s is set by kooper8", k)
 			}
 			if !helmDigestRe.MatchString(v) {
 				return errors.New("expectObjects must be sha256:<hex>")
@@ -269,7 +269,7 @@ func checkRollbackParams(params map[string]string, userOnly bool) error {
 			}
 		case HelmExpectRevision, HelmExpectObjects:
 			if userOnly {
-				return fmt.Errorf("%s is set by oper8", k)
+				return fmt.Errorf("%s is set by kooper8", k)
 			}
 			if k == HelmExpectRevision {
 				if n, err := strconv.Atoi(v); err != nil || n < 1 {

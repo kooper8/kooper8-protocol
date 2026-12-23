@@ -8,4 +8,4 @@ plugins:
   - local: protoc-gen-go
     out: .
     opt:
-      - module=github.com/oper8-live/oper8-protocol
+      - module=github.com/kooper8/kooper8-protocol
